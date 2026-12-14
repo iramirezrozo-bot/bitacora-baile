@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Clases de Azukrr</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Azukrr" />
+<meta name="theme-color" content="#17151A" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #17151A; --card: #1E1B22; --card2: #232028; --line: #2C2833; --line2: #221F27;
+    --text: #F2EDE4; --muted: #A79FAE; --dim: #6E6876;
+    --gold: #E8B34E; --blue: #6FA9C9; --pink: #D6577C; --green: #7BAE8F; --orange: #E0793C;
+    --tabbar-h: 64px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; color: inherit; }
+  .display { font-family: 'Oswald', sans-serif; letter-spacing: 0.02em; }
+
+  /* ---------- Login ---------- */
+  #login-screen { max-width: 360px; margin: 0 auto; padding: max(12vh, env(safe-area-inset-top)) 20px 40px; text-align: center; }
+  #login-screen .logo { width: 96px; height: 96px; border-radius: 24px; object-fit: cover; margin-bottom: 18px; box-shadow: 0 10px 30px rgba(232,179,78,0.18); }
+  #login-screen h1 { font-size: 26px; text-transform: uppercase; margin: 0 0 6px; }
+  #login-screen p.sub { color: var(--muted); font-size: 13px; margin: 0 0 24px; }
+  #login-screen input {
+    width: 100%; background: var(--card); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 13px 14px; font-size: 16px; margin-bottom: 10px;
+  }
+  #login-screen input:focus { outline: 2px solid var(--gold); border-color: transparent; }
+  .login-links { display: flex; justify-content: space-between; gap: 8px; }
+  #login-error { font-size: 12.5px; margin-top: 12px; min-height: 16px; color: var(--pink); }
+
+  /* ---------- Buttons ---------- */
+  .btn-primary {
+    width: 100%; background: var(--gold); color: var(--bg); border: none; border-radius: 10px;
+    padding: 13px; font-weight: 600; font-family: 'Oswald', sans-serif; text-transform: uppercase;
+    letter-spacing: 0.04em; cursor: pointer; font-size: 14px;
+  }
+  .btn-secondary {
+    background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 10px;
+    padding: 12px 14px; cursor: pointer; font-size: 13px;
+  }
+  .btn-small {
+    background: var(--card2); border: 1px solid var(--line); color: var(--text); border-radius: 8px;
+    padding: 8px 12px; font-size: 12.5px; cursor: pointer; white-space: nowrap;
+  }
+  .btn-small.gold { background: rgba(232,179,78,0.14); border-color: rgba(232,179,78,0.4); color: var(--gold); font-weight: 600; }
+  .btn-small.green { background: rgba(123,174,143,0.14); border-color: rgba(123,174,143,0.4); color: var(--green); font-weight: 600; }
+  .link-btn { background: none; border: none; color: var(--blue); cursor: pointer; font-size: 12.5px; padding: 10px 0; }
+  .link-btn.danger { color: var(--pink); }
+
+  /* ---------- App shell ---------- */
+  #app { display: none; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20; background: rgba(23,21,26,0.92); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line2);
+    padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+  }
+  .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .topbar img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+  .topbar .titles { flex: 1; min-width: 0; }
+  .eyebrow { font-size: 11px; color: var(--muted); }
+  .eyebrow::first-letter { text-transform: uppercase; }
+  .view-title { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 600; text-transform: uppercase; margin: 0; line-height: 1.15; }
+  .icon-round {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: transparent;
+    color: var(--muted); display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-round svg { width: 18px; height: 18px; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 16px 16px calc(var(--tabbar-h) + var(--safe-b) + 90px); }
+  .view { display: none; }
+  .view.active { display: block; animation: fadein .18s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 0 10px; }
+  .section-head:first-child { margin-top: 4px; }
+  .section-title { font-family: 'Oswald', sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue); margin: 0; }
+  .section-note { font-size: 12px; color: var(--dim); }
+
+  /* ---------- Tab bar ---------- */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: rgba(30,27,34,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
+  }
+  .tabbar-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--tabbar-h); }
+  .tab {
+    background: none; border: none; color: var(--dim); cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; font-size: 10.5px; font-weight: 500; position: relative;
+  }
+  .tab svg { width: 22px; height: 22px; }
+  .tab.active { color: var(--gold); }
+  .tab .tab-dot {
+    position: absolute; top: 9px; left: calc(50% + 8px); min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 8px; background: var(--orange); color: var(--bg); font-size: 9.5px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+  }
+  .tab .tab-dot.show { display: flex; }
+
+  .fab {
+    position: fixed; right: max(18px, calc((100vw - 760px) / 2 + 18px)); bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); z-index: 31;
+    background: var(--gold); color: var(--bg); border: none; border-radius: 28px; height: 54px; padding: 0 20px 0 16px;
+    display: flex; align-items: center; gap: 8px; font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 14px;
+    text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .fab svg { width: 22px; height: 22px; }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px;
+  }
+  .stat.hero { background: radial-gradient(ellipse 90% 120% at 0% 0%, rgba(224,121,60,0.18), transparent 65%), var(--card); }
+  .stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+  .stat-value { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; word-break: break-word; }
+  .stat-value.warn { color: var(--orange); }
+  .stat-value.ok { color: var(--green); }
+
+  /* ---------- Cards ---------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .card + .card { margin-top: 8px; }
+  .reminder-card { border-color: rgba(232,179,78,0.55); }
+  .reminder-text { font-size: 14px; line-height: 1.4; margin-bottom: 12px; }
+  .reminder-text b { color: var(--gold); }
+  .reminder-text small { color: var(--muted); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-row > button { flex: 1; }
+
+  .empty-inline { color: var(--dim); font-size: 13px; padding: 14px; text-align: center; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; }
+
+  /* Pendientes por persona */
+  .debt { display: flex; align-items: center; gap: 12px; }
+  .debt + .debt { margin-top: 0; }
+  .debt-body { flex: 1; min-width: 0; }
+  .debt-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .debt-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .debt-amount { font-family: 'Oswald', sans-serif; font-size: 16px; color: var(--orange); }
+  .list-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .list-card > .debt { padding: 12px 14px; border-bottom: 1px solid var(--line2); }
+  .list-card > .debt:last-child { border-bottom: none; }
+
+  /* ---------- Rows (clases) ---------- */
+  .row { border-bottom: 1px solid var(--line2); padding: 4px 0 10px; }
+  .row:last-child { border-bottom: none; }
+  .row-main {
+    width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: none; text-align: left;
+    padding: 8px 2px; cursor: pointer;
+  }
+  .row-date {
+    width: 44px; flex-shrink: 0; text-align: center; background: var(--card2); border-radius: 10px; padding: 6px 0;
+    display: flex; flex-direction: column; line-height: 1.05;
+  }
+  .row-date b { font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 600; }
+  .row-date small { font-size: 10px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+  .row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .row-title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .row-amount { font-family: 'Oswald', sans-serif; font-size: 15px; flex-shrink: 0; }
+  .row-actions { display: flex; gap: 6px; padding-left: 58px; }
+  .pill {
+    border: 1px solid var(--line); background: transparent; border-radius: 20px; padding: 6px 12px;
+    font-size: 11.5px; cursor: pointer; color: var(--dim); white-space: nowrap;
+  }
+  .pill.on.att { background: rgba(111,169,201,0.14); border-color: rgba(111,169,201,0.5); color: var(--blue); }
+  .pill.on.paid { background: rgba(123,174,143,0.14); border-color: rgba(123,174,143,0.5); color: var(--green); }
+  .pill.due { border-color: rgba(224,121,60,0.5); color: var(--orange); }
+
+  .rows-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2px 12px; }
+
+  /* ---------- Clases: búsqueda y filtros ---------- */
+  .search {
+    width: 100%; background: var(--card); border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 12px 14px 12px 40px; font-size: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%236E6876' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m16 16-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 13px center;
+  }
+  .search:focus { outline: 2px solid var(--gold); border-color: transparent; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 20px;
+    padding: 7px 13px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  .chip .count { font-family: 'Oswald', sans-serif; font-size: 10.5px; opacity: 0.7; }
+  .chip-sep { width: 1px; background: var(--line); flex-shrink: 0; margin: 4px 2px; }
+  .select-filter {
+    width: 100%; margin-top: 8px; background: var(--card); border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 11px 12px; font-size: 14px;
+  }
+  .subtotal-bar {
+    display: none; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px;
+    background: var(--card2); border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: var(--muted);
+  }
+  .subtotal-bar.show { display: flex; }
+  .subtotal-bar b { font-family: 'Oswald', sans-serif; font-size: 14px; }
+  .subtotal-bar .c b { color: var(--green); }
+  .subtotal-bar .p b { color: var(--orange); }
+  .subtotal-bar .clear { margin-left: auto; }
+
+  .month-label {
+    font-family: 'Oswald', sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--blue); margin: 22px 0 8px; cursor: pointer; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; user-select: none; background: none; border: none; width: 100%; padding: 0;
+  }
+  .month-label .meta { font-family: 'Inter', sans-serif; letter-spacing: 0; color: var(--dim); font-size: 11.5px; text-transform: none; display: flex; gap: 10px; align-items: center; }
+  .month-label .chev { transition: transform .15s ease; }
+  .month-label.collapsed .chev { transform: rotate(-90deg); }
+  .month-rows.collapsed { display: none; }
+
+  /* ---------- Paquetes / Escuelas ---------- */
+  .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .item-name { font-size: 15px; font-weight: 600; }
+  .item-meta { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+  .progress { background: var(--bg); border-radius: 6px; height: 8px; overflow: hidden; margin: 12px 0; }
+  .progress-fill { background: var(--gold); height: 100%; border-radius: 6px; }
+  .progress-fill.complete { background: var(--green); }
+  .tag { font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .tag.gold { background: rgba(232,179,78,0.14); color: var(--gold); }
+  .tag.green { background: rgba(123,174,143,0.16); color: var(--green); }
+  .tag.blue { background: rgba(111,169,201,0.14); color: var(--blue); }
+  .item-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .item-actions .btn-small:first-child { flex: 1; }
+  details.done-group summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 14px 2px 8px; list-style: none; }
+  details.done-group summary::-webkit-details-marker { display: none; }
+
+  /* ---------- Resumen ---------- */
+  .history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .history-table th {
+    text-align: right; font-family: 'Oswald', sans-serif; font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--line); font-weight: 500;
+  }
+  .history-table th:first-child, .history-table td:first-child { text-align: left; }
+  .history-table td { padding: 11px 8px; border-bottom: 1px solid var(--line2); text-align: right; }
+  .history-table tr:last-child td { border-bottom: none; }
+  .history-table td.num { font-family: 'Oswald', sans-serif; }
+  .history-table td.pending { color: var(--orange); }
+  .history-table td.collected { color: var(--green); }
+  .table-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2px 6px; overflow-x: auto; }
+
+  /* ---------- Modales (hoja inferior en móvil) ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(10,9,12,0.72); display: none;
+    align-items: flex-end; justify-content: center; z-index: 50;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--line); border-bottom: none; width: 100%; max-width: 520px;
+    border-radius: 20px 20px 0 0; padding: 10px 18px calc(18px + var(--safe-b)); max-height: 92vh; overflow-y: auto;
+    animation: sheetup .2s ease;
+  }
+  @keyframes sheetup { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
+  @media (min-width: 640px) {
+    .overlay { align-items: center; padding: 20px; }
+    .modal { border-radius: 18px; border-bottom: 1px solid var(--line); padding: 22px; }
+    .sheet-handle { display: none; }
+  }
+  .modal-title { font-family: 'Oswald', sans-serif; font-size: 18px; text-transform: uppercase; margin: 0 0 16px; }
+  .field { margin-bottom: 14px; }
+  .field label, .field-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: 'Inter', sans-serif;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--gold); border-color: transparent; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .segmented { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+  .seg {
+    flex: 1; border: none; background: transparent; color: var(--muted); border-radius: 9px; padding: 9px 4px;
+    font-size: 12.5px; cursor: pointer; font-weight: 500;
+  }
+  .seg.active { background: var(--card2); font-weight: 600; box-shadow: inset 0 0 0 1px currentColor; }
+  .switches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch span {
+    display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px; font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  .switch span::before { content: "○"; }
+  .switch input:checked + span::before { content: "✓"; }
+  .switch.att input:checked + span { background: rgba(111,169,201,0.14); border-color: var(--blue); color: var(--blue); font-weight: 600; }
+  .switch.paid input:checked + span { background: rgba(123,174,143,0.14); border-color: var(--green); color: var(--green); font-weight: 600; }
+  .weekday-picker { display: flex; gap: 5px; }
+  .weekday-opt {
+    flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 9px 0; text-align: center;
+    font-size: 11.5px; cursor: pointer; background: transparent; color: var(--muted);
+  }
+  .weekday-opt.active { background: var(--blue); border-color: var(--blue); color: var(--bg); font-weight: 600; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .modal-actions .btn-primary { flex: 2; }
+  .modal-actions .btn-secondary { flex: 1; }
+  .modal-extra { display: flex; justify-content: space-between; margin-top: 6px; }
+  .hidden { display: none !important; }
+  #new-package-fields { display: none; gap: 8px; margin-top: 8px; }
+  #new-package-fields.visible { display: flex; }
+  #new-package-fields input:first-child { flex: 1; }
+  #new-package-fields input:last-child { max-width: 90px; }
+  .help { font-size: 11.5px; color: var(--dim); margin-top: 6px; }
+
+  .confirm-text { color: var(--muted); font-size: 14px; line-height: 1.5; margin: -6px 0 6px; }
+  .btn-primary.danger { background: var(--pink); color: var(--text); }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 84px); transform: translate(-50%, 10px);
+    background: var(--text); color: var(--bg); border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 14px; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 60;
+    max-width: calc(100vw - 32px); box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { background: none; border: none; color: #A0661A; font-weight: 700; cursor: pointer; font-size: 13px; padding: 0; text-transform: uppercase; }
+
+  @media (max-width: 420px) {
+    .stat-value { font-size: 18px; }
+    .stat { padding: 12px 10px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <img class="logo" src="icon-512.png" alt="" />
+    <h1 class="display">Clases de Azukrr</h1>
+    <p class="sub">Inicia sesión para ver tus clases en todos tus dispositivos</p>
+    <input id="login-email" type="email" placeholder="Correo" autocomplete="username" />
+    <input id="login-password" type="password" placeholder="Contraseña" autocomplete="current-password" />
+    <button class="btn-primary" id="login-btn">Entrar</button>
+    <div class="login-links">
+      <button class="link-btn" id="toggle-mode-btn">¿Primera vez? Crear cuenta</button>
+      <button class="link-btn" id="forgot-password-btn">¿Olvidaste tu contraseña?</button>
+    </div>
+    <div id="login-error"></div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <img src="icon-180.png" alt="" />
+        <div class="titles">
+          <div class="eyebrow" id="today-label"></div>
+          <h1 class="view-title" id="view-title">Hoy</h1>
+        </div>
+        <button class="icon-round" id="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOY -->
+      <section class="view" id="view-hoy">
+        <div id="reminders-wrap"></div>
+
+        <div class="section-head"><h2 class="section-title">Tus números</h2></div>
+        <div class="stats">
+          <div class="stat hero"><div class="stat-label">Por cobrar</div><div class="stat-value warn" id="stat-pending">$0</div></div>
+          <div class="stat"><div class="stat-label">Cobrado (mes)</div><div class="stat-value ok" id="stat-collected">$0</div></div>
+          <div class="stat"><div class="stat-label">Clases (mes)</div><div class="stat-value" id="stat-attended">0</div></div>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">Te deben</h2>
+          <button class="link-btn" id="see-pending-btn">Ver clases</button>
+        </div>
+        <div id="debts"></div>
+
+        <div class="section-head">
+          <h2 class="section-title">Últimas clases</h2>
+          <button class="link-btn" data-goto="clases">Ver todas</button>
+        </div>
+        <div id="recent"></div>
+      </section>
+
+      <!-- CLASES -->
+      <section class="view" id="view-clases">
+        <input class="search" id="search" type="search" placeholder="Buscar alumno, escuela o nota…" />
+        <div class="chips" id="type-chips"></div>
+        <div class="chips" id="status-chips" style="padding-top:6px;"></div>
+        <select class="select-filter" id="group-filter"></select>
+        <div class="subtotal-bar" id="subtotal-bar"></div>
+        <div id="list"></div>
+      </section>
+
+      <!-- PAQUETES -->
+      <section class="view" id="view-paquetes">
+        <div class="section-head">
+          <h2 class="section-title">Paquetes activos</h2>
+          <button class="btn-small gold" id="packages-add-btn">+ Nuevo paquete</button>
+        </div>
+        <div id="packages-list"></div>
+      </section>
+
+      <!-- ESCUELAS -->
+      <section class="view" id="view-escuelas">
+        <div class="section-head">
+          <h2 class="section-title">Clases fijas</h2>
+          <button class="btn-small gold" id="templates-add-btn">+ Nueva escuela</button>
+        </div>
+        <div id="templates-list"></div>
+      </section>
+
+      <!-- RESUMEN -->
+      <section class="view" id="view-resumen">
+        <div class="section-head"><h2 class="section-title" id="year-title">Este año</h2></div>
+        <div class="stats" id="year-stats"></div>
+        <div class="section-head"><h2 class="section-title">Mes a mes</h2></div>
+        <div class="table-card">
+          <table class="history-table">
+            <thead><tr><th>Mes</th><th>Clases</th><th>Cobrado</th><th>Pendiente</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab" id="fab" aria-label="Registrar clase">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Clase
+    </button>
+
+    <nav class="tabbar">
+      <div class="tabbar-inner">
+        <button class="tab" data-tab="hoy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+          Hoy<span class="tab-dot" id="dot-hoy"></span>
+        </button>
+        <button class="tab" data-tab="clases">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Clases
+        </button>
+        <button class="tab" data-tab="paquetes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+          Paquetes
+        </button>
+        <button class="tab" data-tab="escuelas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>
+          Escuelas
+        </button>
+        <button class="tab" data-tab="resumen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          Resumen
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ENTRY SHEET -->
+  <div class="overlay" id="entry-overlay">
+    <form class="modal" id="entry-form" autocomplete="off">
+      <div class="sheet-handle"></div>
+      <h2 class="modal-title" id="entry-modal-title">Nueva clase</h2>
+
+      <div class="field">
+        <div class="segmented" id="entry-type-picker"></div>
+      </div>
+
+      <div class="field" id="entry-template-section">
+        <label for="entry-template">Escuela</label>
+        <select id="entry-template"></select>
+      </div>
+
+      <div class="field" id="entry-package-section">
+        <label for="entry-package">Paquete</label>
+        <select id="entry-package"></select>
+        <div id="new-package-fields">
+          <input type="text" id="new-package-name" placeholder="Nombre del alumno/a" />
+          <input type="number" inputmode="numeric" id="new-package-total" placeholder="# clases" min="1" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="entry-title-label" for="entry-title">Alumno/a</label>
+        <input type="text" id="entry-title" required />
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="entry-date">Fecha</label>
+          <input type="date" id="entry-date" required />
+        </div>
+        <div class="field">
+          <label for="entry-amount">Valor</label>
+          <input type="number" inputmode="numeric" min="0" id="entry-amount" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="switches">
+        <label class="switch att"><input type="checkbox" id="entry-attended" checked /><span>Asistida</span></label>
+        <label class="switch paid"><input type="checkbox" id="entry-paid" /><span>Ya me pagaron</span></label>
+      </div>
+
+      <div class="field">
+        <label for="entry-notes">Notas (opcional)</label>
+        <textarea id="entry-notes" rows="2" placeholder="Detalles, horario, dirección…"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="entry-cancel-btn">Cancelar</button>
+        <button type="submit" class="btn-primary" id="entry-submit-btn">Guardar</button>
+      </div>
+      <div class="modal-extra" id="entry-extra">
+        <button type="button" class="link-btn" id="entry-duplicate-btn">Duplicar para hoy</button>
+        <button type="button" class="link-btn danger" id="entry-delete-btn">Eliminar clase</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PACKAGE SHEET -->
+  <div class="overlay" id="package-form-overlay">
+    <form class="modal" id="package-form" autocomplete="off">
+      <div class="sheet-handle"></div>
+      <h2 class="modal-title" id="package-modal-title">Nuevo paquete</h2>
+      <div class="field">
+        <label for="pkg-title">Alumno/a</label>
+        <input type="text" id="pkg-title" required placeholder="Ej: Camila Rojas" />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="pkg-total">Total de clases</label>
+          <input type="number" inputmode="numeric" id="pkg-total" min="1" value="10" required />
+        </div>
+        <div class="field">
+          <label for="pkg-amount">Valor por clase</label>
+          <input type="number" inputmode="numeric" id="pkg-amount" min="0" placeholder="0" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="pkg-used-base">Clases que ya diste antes de usar la app</label>
+        <input type="number" inputmode="numeric" id="pkg-used-base" min="0" placeholder="0" />
+        <div class="help">Ej: si ya diste 8 de 10, escribe 8 y quedan 2.</div>
+      </div>
+      <div class="field">
+        <span class="field-label">Días de clase (para el recordatorio)</span>
+        <div class="weekday-picker" id="pkg-weekdays"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="pkg-cancel-btn">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+      <div class="modal-extra"><span></span><button type="button" class="link-btn danger" id="pkg-delete-btn">Eliminar paquete</button></div>
+    </form>
+  </div>
+
+  <!-- TEMPLATE SHEET -->
+  <div class="overlay" id="template-form-overlay">
+    <form class="modal" id="template-form" autocomplete="off">
+      <div class="sheet-handle"></div>
+      <h2 class="modal-title" id="template-modal-title">Nueva escuela</h2>
+      <div class="field">
+        <label for="tpl-title">Escuela / nombre</label>
+        <input type="text" id="tpl-title" required placeholder="Ej: Escuela Ritmo Vivo" />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="tpl-level">Nivel (opcional)</label>
+          <input type="text" id="tpl-level" placeholder="Ej: Intermedio" />
+        </div>
+        <div class="field">
+          <label for="tpl-amount">Valor por clase</label>
+          <input type="number" inputmode="numeric" min="0" id="tpl-amount" placeholder="0" />
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">Días de clase (para el recordatorio)</span>
+        <div class="weekday-picker" id="tpl-weekdays"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="tpl-cancel-btn">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+      <div class="modal-extra"><span></span><button type="button" class="link-btn danger" id="tpl-delete-btn">Eliminar escuela</button></div>
+    </form>
+  </div>
+
+  <!-- CONFIRM SHEET -->
+  <div class="overlay" id="confirm-overlay">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <h2 class="modal-title" id="confirm-title"></h2>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirm-cancel">Cancelar</button>
+        <button type="button" class="btn-primary" id="confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signOut, onAuthStateChanged, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+// ======================================================================
+// CONFIGURACIÓN DE FIREBASE (la misma de antes: tus datos no cambian)
+// ======================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBKLOYN28NBLoYQsxLiO75HE2HWom9ITWM",
+  authDomain: "bitacora-baile.firebaseapp.com",
+  projectId: "bitacora-baile",
+  storageBucket: "bitacora-baile.firebasestorage.app",
+  messagingSenderId: "895023591229",
+  appId: "1:895023591229:web:c16da9d5b5e99064151f54"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const TYPES = {
+  personalizada: { label: "Personalizada", short: "Personal", color: "#E8B34E" },
+  fija:          { label: "Clase fija",    short: "Fija",     color: "#6FA9C9" },
+  show:          { label: "Show",          short: "Show",     color: "#D6577C" },
+};
+const WEEKDAYS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const VIEW_TITLES = { hoy: "Hoy", clases: "Mis clases", paquetes: "Paquetes", escuelas: "Escuelas", resumen: "Resumen" };
+
+let uid = null;
+let entries = [];
+let templates = [];
+let packages = [];
+let typeFilter = "todas";
+let statusFilter = "todas";
+let groupFilter = "";      // "" | "tpl:<id>" | "pkg:<id>"
+let searchText = "";
+let collapsedMonths = {};
+let unsubEntries = null, unsubTemplates = null, unsubPackages = null;
+
+// ---------- helpers ----------
+const $ = (id) => document.getElementById(id);
+const num = (v) => Number(v) || 0;
+const todayISO = () => {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0,10);
+};
+const curMonthKey = () => todayISO().slice(0,7);
+const fmtMoney = (n) => "$" + new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(n || 0);
+const monthLabel = (key) => {
+  const s = new Date(key + "-01T00:00:00").toLocaleDateString("es-CO", { month: "long", year: "numeric" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+const dayParts = (iso) => {
+  const d = new Date(iso + "T00:00:00");
+  return { d: d.getDate(), m: d.toLocaleDateString("es-CO", { month: "short" }).replace(".", "") };
+};
+const plural = (n, s, p) => `${n} ${n === 1 ? s : (p || s + "s")}`;
+const normalize = (s) => (s || "").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const uidGen = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function escapeHtml(str) {
+  const d = document.createElement("div");
+  d.textContent = str ?? "";
+  return d.innerHTML;
+}
+
+// ---------- toast con "Deshacer" ----------
+function toast(msg, undoFn) {
+  const el = $("toast");
+  el.innerHTML = `<span>${escapeHtml(msg)}</span>${undoFn ? `<button type="button" id="toast-undo">Deshacer</button>` : ""}`;
+  el.classList.add("show");
+  if (undoFn) $("toast-undo").onclick = () => { el.classList.remove("show"); undoFn(); };
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), undoFn ? 5000 : 1800);
+}
+
+// ---------- confirmación ----------
+function confirmSheet({ title, text, ok = "Confirmar", danger = false }) {
+  return new Promise((resolve) => {
+    $("confirm-title").textContent = title;
+    $("confirm-text").textContent = text || "";
+    $("confirm-ok").textContent = ok;
+    $("confirm-ok").classList.toggle("danger", danger);
+    const close = (v) => { $("confirm-overlay").classList.remove("open"); resolve(v); };
+    $("confirm-ok").onclick = () => close(true);
+    $("confirm-cancel").onclick = () => close(false);
+    $("confirm-overlay").onclick = (e) => { if (e.target.id === "confirm-overlay") close(false); };
+    $("confirm-overlay").classList.add("open");
+  });
+}
+
+function openSheet(id) { $(id).classList.add("open"); }
+function closeSheet(id) { $(id).classList.remove("open"); }
+["entry-overlay","package-form-overlay","template-form-overlay"].forEach(id => {
+  $(id).addEventListener("click", (e) => { if (e.target.id === id) closeSheet(id); });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+});
+
+// ---------- AUTH ----------
+let isSignupMode = false;
+$("toggle-mode-btn").onclick = () => {
+  isSignupMode = !isSignupMode;
+  $("login-btn").textContent = isSignupMode ? "Crear cuenta" : "Entrar";
+  $("toggle-mode-btn").textContent = isSignupMode ? "¿Ya tienes cuenta? Entrar" : "¿Primera vez? Crear cuenta";
+};
+async function doLogin() {
+  const email = $("login-email").value.trim();
+  const password = $("login-password").value;
+  $("login-error").style.color = "";
+  $("login-error").textContent = "";
+  try {
+    if (isSignupMode) await createUserWithEmailAndPassword(auth, email, password);
+    else await signInWithEmailAndPassword(auth, email, password);
+  } catch (e) {
+    $("login-error").textContent = traducirErrorAuth(e.code);
+  }
+}
+$("login-btn").onclick = doLogin;
+$("login-password").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+
+function traducirErrorAuth(code) {
+  const map = {
+    "auth/invalid-email": "Correo inválido.",
+    "auth/user-not-found": "No existe una cuenta con ese correo.",
+    "auth/wrong-password": "Contraseña incorrecta.",
+    "auth/invalid-credential": "Correo o contraseña incorrectos.",
+    "auth/email-already-in-use": "Ya existe una cuenta con ese correo, intenta entrar.",
+    "auth/weak-password": "La contraseña necesita al menos 6 caracteres.",
+    "auth/missing-email": "Escribe tu correo arriba primero.",
+    "auth/too-many-requests": "Demasiados intentos. Espera un momento e intenta de nuevo.",
+  };
+  return map[code] || "Ocurrió un error, intenta de nuevo.";
+}
+$("logout-btn").onclick = async () => {
+  const ok = await confirmSheet({ title: "¿Cerrar sesión?", text: "Tus clases quedan guardadas en la nube.", ok: "Salir" });
+  if (ok) signOut(auth);
+};
+$("forgot-password-btn").onclick = async () => {
+  const email = $("login-email").value.trim();
+  const errorEl = $("login-error");
+  if (!email) { errorEl.style.color = ""; errorEl.textContent = "Escribe tu correo arriba primero."; return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    errorEl.style.color = "#7BAE8F";
+    errorEl.textContent = "Te enviamos un correo para restablecer tu contraseña. Revisa tu bandeja (y spam).";
+  } catch (e) {
+    errorEl.style.color = "";
+    errorEl.textContent = traducirErrorAuth(e.code);
+  }
+};
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    uid = user.uid;
+    $("login-screen").style.display = "none";
+    $("app").style.display = "block";
+    attachListeners();
+    let saved = "hoy";
+    try { saved = localStorage.getItem("azu-tab") || "hoy"; } catch {}
+    setTab(VIEW_TITLES[saved] ? saved : "hoy");
+  } else {
+    uid = null;
+    $("login-screen").style.display = "block";
+    $("app").style.display = "none";
+    if (unsubEntries) unsubEntries();
+    if (unsubTemplates) unsubTemplates();
+    if (unsubPackages) unsubPackages();
+    entries = []; templates = []; packages = [];
+  }
+});
+
+// ---------- FIRESTORE ----------
+function attachListeners() {
+  unsubEntries = onSnapshot(collection(db, "users", uid, "entries"), (snap) => {
+    entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  });
+  unsubTemplates = onSnapshot(collection(db, "users", uid, "templates"), (snap) => {
+    templates = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  });
+  unsubPackages = onSnapshot(collection(db, "users", uid, "packages"), (snap) => {
+    packages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  });
+}
+const entryRef = (id) => doc(db, "users", uid, "entries", id);
+async function saveEntry(entry) { await setDoc(entryRef(entry.id), entry); }
+async function removeEntry(entry) {
+  await deleteDoc(entryRef(entry.id));
+  toast("Clase eliminada", () => saveEntry(entry));
+}
+async function setPaidBulk(list, paid) {
+  const b = writeBatch(db);
+  list.forEach(e => b.update(entryRef(e.id), { paid }));
+  await b.commit();
+}
+async function saveTemplate(tpl) { await setDoc(doc(db, "users", uid, "templates", tpl.id), tpl); }
+async function deleteTemplate(id) { await deleteDoc(doc(db, "users", uid, "templates", id)); }
+async function savePackage(pkg) { await setDoc(doc(db, "users", uid, "packages", pkg.id), pkg); }
+async function deletePackage(id) { await deleteDoc(doc(db, "users", uid, "packages", id)); }
+function packageUsed(pkgId) {
+  const pkg = packages.find(p => p.id === pkgId);
+  return num(pkg?.usedBase) + entries.filter(e => e.packageId === pkgId && e.attended).length;
+}
+
+// ---------- NAVEGACIÓN ----------
+function setTab(tab) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  $("view-title").textContent = VIEW_TITLES[tab];
+  window.scrollTo(0, 0);
+  try { localStorage.setItem("azu-tab", tab); } catch {}
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => setTab(b.dataset.goto));
+$("fab").onclick = () => openEntryModal(null);
+$("see-pending-btn").onclick = () => {
+  typeFilter = "todas"; statusFilter = "pendientes"; groupFilter = ""; searchText = ""; $("search").value = "";
+  render(); setTab("clases");
+};
+
+// ---------- RENDER ----------
+function render() {
+  const t = new Date();
+  $("today-label").textContent = t.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  renderHoy();
+  renderClases();
+  renderPaquetes();
+  renderEscuelas();
+  renderResumen();
+}
+
+// Fila de clase reutilizable
+function rowHTML(en) {
+  const t = TYPES[en.type] || TYPES.personalizada;
+  const { d, m } = dayParts(en.date);
+  const meta = [t.label];
+  if (en.packageId) {
+    const pkg = packages.find(p => p.id === en.packageId);
+    if (pkg) meta.push(`Paquete ${packageUsed(pkg.id)}/${pkg.total}`);
+  }
+  if (en.notes) meta.push(escapeHtml(en.notes));
+  return `
+    <div class="row" data-id="${en.id}">
+      <button class="row-main" type="button" data-action="edit">
+        <span class="row-date"><b>${d}</b><small>${m}</small></span>
+        <span class="row-body">
+          <span class="row-title">${escapeHtml(en.title)}</span>
+          <span class="row-meta"><i class="dot" style="background:${t.color}"></i>${meta.join(" · ")}</span>
+        </span>
+        <span class="row-amount">${fmtMoney(num(en.amount))}</span>
+      </button>
+      <div class="row-actions">
+        <button type="button" class="pill ${en.attended ? "on att" : ""}" data-action="attended">${en.attended ? "✓ Asistida" : "No asistida"}</button>
+        <button type="button" class="pill ${en.paid ? "on paid" : "due"}" data-action="paid">${en.paid ? "✓ Pagada" : "Por cobrar"}</button>
+      </div>
+    </div>`;
+}
+function bindRows(container) {
+  container.querySelectorAll(".row").forEach(row => {
+    row.querySelectorAll("[data-action]").forEach(btn => {
+      btn.onclick = () => {
+        const entry = entries.find(e => e.id === row.dataset.id);
+        if (!entry) return;
+        const action = btn.dataset.action;
+        if (action === "edit") openEntryModal(entry);
+        if (action === "paid") saveEntry({ ...entry, paid: !entry.paid });
+        if (action === "attended") saveEntry({ ...entry, attended: !entry.attended });
+      };
+    });
+  });
+}
+
+// ----- HOY -----
+function getPendingReminders() {
+  const today = todayISO();
+  const wd = new Date(today + "T00:00:00").getDay();
+  const tpl = templates.filter(t =>
+    (t.weekdays || []).includes(wd) && !entries.some(e => e.templateId === t.id && e.date === today));
+  const pkg = packages.filter(p =>
+    (p.weekdays || []).includes(wd) && packageUsed(p.id) < num(p.total) &&
+    !entries.some(e => e.packageId === p.id && e.date === today));
+  return { tpl, pkg, today };
+}
+
+function renderHoy() {
+  // Recordatorios
+  const { tpl, pkg, today } = getPendingReminders();
+  const cards = [
+    ...tpl.map(t => `
+      <div class="card reminder-card">
+        <div class="reminder-text">¿Diste hoy tu clase en <b>${escapeHtml(t.title)}</b>?${t.level ? ` <small>· ${escapeHtml(t.level)}</small>` : ""}</div>
+        <div class="btn-row">
+          <button class="btn-small green" data-kind="tpl" data-id="${t.id}" data-yes="1">Sí, la di</button>
+          <button class="btn-small" data-kind="tpl" data-id="${t.id}" data-yes="0">No hubo clase</button>
+        </div>
+      </div>`),
+    ...pkg.map(p => `
+      <div class="card reminder-card">
+        <div class="reminder-text">¿Diste hoy la clase de <b>${escapeHtml(p.title)}</b>? <small>· van ${packageUsed(p.id)}/${p.total}</small></div>
+        <div class="btn-row">
+          <button class="btn-small green" data-kind="pkg" data-id="${p.id}" data-yes="1">Sí, la di</button>
+          <button class="btn-small" data-kind="pkg" data-id="${p.id}" data-yes="0">No hubo clase</button>
+        </div>
+      </div>`),
+  ];
+  const remCount = cards.length;
+  $("reminders-wrap").innerHTML = remCount
+    ? `<div class="section-head"><h2 class="section-title">Por confirmar hoy</h2><span class="section-note">${plural(remCount, "pendiente")}</span></div>${cards.join("")}`
+    : "";
+  $("dot-hoy").textContent = remCount;
+  $("dot-hoy").classList.toggle("show", remCount > 0);
+  $("reminders-wrap").querySelectorAll("button[data-kind]").forEach(btn => {
+    btn.onclick = async () => {
+      const attended = btn.dataset.yes === "1";
+      btn.disabled = true;
+      if (btn.dataset.kind === "tpl") {
+        const t = templates.find(x => x.id === btn.dataset.id);
+        await saveEntry({ id: uidGen(), date: today, type: "fija", title: t.title,
+          amount: num(t.amount), paid: false, attended,
+          notes: t.level ? `Nivel: ${t.level}` : "", templateId: t.id });
+      } else {
+        const p = packages.find(x => x.id === btn.dataset.id);
+        await saveEntry({ id: uidGen(), date: today, type: "personalizada", title: p.title,
+          amount: num(p.amount), paid: false, attended, notes: "", packageId: p.id });
+        if (attended && packageUsed(p.id) >= num(p.total)) toast(`¡Paquete de ${p.title} completo!`);
+      }
+      if (!attended) toast("Registrada como no asistida");
+    };
+  });
+
+  // Estadísticas del mes
+  const mk = curMonthKey();
+  let pending = 0, collected = 0, attended = 0;
+  entries.forEach(en => {
+    if (!en.paid) pending += num(en.amount);
+    if ((en.date || "").slice(0,7) === mk) {
+      if (en.paid) collected += num(en.amount);
+      if (en.attended) attended += 1;
+    }
+  });
+  $("stat-pending").textContent = fmtMoney(pending);
+  $("stat-collected").textContent = fmtMoney(collected);
+  $("stat-attended").textContent = attended;
+
+  // Te deben (agrupado por persona / escuela)
+  const groups = new Map();
+  entries.filter(e => !e.paid && num(e.amount) > 0).forEach(e => {
+    const key = normalize(e.title);
+    if (!groups.has(key)) groups.set(key, { title: e.title, list: [], total: 0 });
+    const g = groups.get(key);
+    g.list.push(e); g.total += num(e.amount);
+  });
+  const debts = [...groups.values()].sort((a,b) => b.total - a.total);
+  if (!debts.length) {
+    $("debts").innerHTML = `<div class="empty-inline">Nadie te debe nada. ¡Todo al día!</div>`;
+  } else {
+    $("debts").innerHTML = `<div class="list-card">${debts.map((g, i) => {
+      const oldest = g.list.map(e => e.date).sort()[0];
+      const { d, m } = dayParts(oldest);
+      return `
+        <div class="debt">
+          <div class="debt-body">
+            <div class="debt-name">${escapeHtml(g.title)}</div>
+            <div class="debt-meta">${plural(g.list.length, "clase")} · desde el ${d} ${m}</div>
+          </div>
+          <div class="debt-amount">${fmtMoney(g.total)}</div>
+          <button class="btn-small green" data-debt="${i}">Cobrado</button>
+        </div>`;
+    }).join("")}</div>`;
+    $("debts").querySelectorAll("[data-debt]").forEach(btn => {
+      btn.onclick = async () => {
+        const g = debts[Number(btn.dataset.debt)];
+        const ok = await confirmSheet({
+          title: `¿${g.title} ya te pagó?`,
+          text: `Se marcarán ${plural(g.list.length, "clase")} como pagadas por un total de ${fmtMoney(g.total)}.`,
+          ok: "Sí, marcar pagado",
+        });
+        if (!ok) return;
+        await setPaidBulk(g.list, true);
+        toast(`${fmtMoney(g.total)} cobrado`, () => setPaidBulk(g.list, false));
+      };
+    });
+  }
+
+  // Últimas clases
+  const recent = [...entries].sort((a,b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
+  $("recent").innerHTML = recent.length
+    ? `<div class="rows-card">${recent.map(rowHTML).join("")}</div>`
+    : `<div class="empty-inline">Aún no hay clases. Toca <b>+ Clase</b> para registrar la primera.</div>`;
+  bindRows($("recent"));
+}
+
+// ----- CLASES -----
+function renderClases() {
+  const typeCounts = {
+    todas: entries.length,
+    personalizada: entries.filter(e => e.type === "personalizada").length,
+    fija: entries.filter(e => e.type === "fija").length,
+    show: entries.filter(e => e.type === "show").length,
+  };
+  const typeEls = [["todas","Todas"],["personalizada","Personalizadas"],["fija","Fijas"],["show","Shows"]];
+  $("type-chips").innerHTML = typeEls.map(([k,l]) =>
+    `<button class="chip ${typeFilter===k?"active":""}" data-type="${k}">${l}<span class="count">${typeCounts[k]}</span></button>`).join("");
+  $("type-chips").querySelectorAll("button").forEach(b => b.onclick = () => { typeFilter = b.dataset.type; render(); });
+
+  const stEls = [["todas","Todo"],["pendientes","Por cobrar"],["pagadas","Pagadas"],["noasistidas","No asistidas"]];
+  $("status-chips").innerHTML = stEls.map(([k,l]) =>
+    `<button class="chip ${statusFilter===k?"active":""}" data-status="${k}">${l}</button>`).join("");
+  $("status-chips").querySelectorAll("button").forEach(b => b.onclick = () => { statusFilter = b.dataset.status; render(); });
+
+  const tplOpts = templates.map(t => `<option value="tpl:${t.id}">${escapeHtml(t.title)}${t.level ? " · " + escapeHtml(t.level) : ""}</option>`).join("");
+  const pkgOpts = packages.map(p => `<option value="pkg:${p.id}">${escapeHtml(p.title)}</option>`).join("");
+  $("group-filter").innerHTML = `<option value="">Todas las escuelas y paquetes</option>`
+    + (tplOpts ? `<optgroup label="Escuelas">${tplOpts}</optgroup>` : "")
+    + (pkgOpts ? `<optgroup label="Paquetes">${pkgOpts}</optgroup>` : "");
+  $("group-filter").value = groupFilter;
+  $("group-filter").classList.toggle("hidden", !templates.length && !packages.length);
+
+  const list = applyFilters(entries);
+  renderSubtotal(list);
+
+  if (!list.length) {
+    $("list").innerHTML = `<div class="empty-inline" style="margin-top:16px;">${entries.length ? "No hay clases que coincidan con estos filtros." : "Aún no hay clases. Toca <b>+ Clase</b> para registrar la primera."}</div>`;
+    return;
+  }
+  const sorted = [...list].sort((a,b) => (a.date < b.date ? 1 : -1));
+  const groups = new Map();
+  sorted.forEach(en => {
+    const key = (en.date || "").slice(0,7);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(en);
+  });
+  const filtering = typeFilter !== "todas" || statusFilter !== "todas" || groupFilter || searchText;
+  let html = "", i = 0;
+  for (const [key, rows] of groups) {
+    if (!(key in collapsedMonths)) collapsedMonths[key] = i !== 0;
+    const isCollapsed = filtering ? false : collapsedMonths[key];
+    const total = rows.reduce((s,e) => s + num(e.amount), 0);
+    html += `
+      <button type="button" class="month-label ${isCollapsed ? "collapsed" : ""}" data-month="${key}">
+        <span>${monthLabel(key)}</span>
+        <span class="meta">${plural(rows.length, "clase")} · ${fmtMoney(total)} <span class="chev">▾</span></span>
+      </button>
+      <div class="month-rows rows-card ${isCollapsed ? "collapsed" : ""}" data-month-rows="${key}">${rows.map(rowHTML).join("")}</div>`;
+    i++;
+  }
+  $("list").innerHTML = html;
+  $("list").querySelectorAll(".month-label").forEach(lbl => {
+    lbl.onclick = () => {
+      const key = lbl.dataset.month;
+      const rowsEl = $("list").querySelector(`[data-month-rows="${key}"]`);
+      const nowCollapsed = !rowsEl.classList.contains("collapsed");
+      collapsedMonths[key] = nowCollapsed;
+      lbl.classList.toggle("collapsed", nowCollapsed);
+      rowsEl.classList.toggle("collapsed", nowCollapsed);
+    };
+  });
+  bindRows($("list"));
+}
+
+$("search").addEventListener("input", (e) => { searchText = e.target.value; renderClases(); });
+$("group-filter").onchange = (e) => { groupFilter = e.target.value; render(); };
+
+function applyFilters(list) {
+  let out = typeFilter === "todas" ? list : list.filter(e => e.type === typeFilter);
+  if (statusFilter === "pagadas") out = out.filter(e => e.paid);
+  if (statusFilter === "pendientes") out = out.filter(e => !e.paid);
+  if (statusFilter === "noasistidas") out = out.filter(e => !e.attended);
+  if (groupFilter) {
+    const [kind, id] = groupFilter.split(":");
+    out = out.filter(e => (kind === "tpl" ? e.templateId : e.packageId) === id);
+  }
+  const q = normalize(searchText);
+  if (q) out = out.filter(e => normalize(e.title).includes(q) || normalize(e.notes).includes(q));
+  return out;
+}
+
+function renderSubtotal(list) {
+  const active = typeFilter !== "todas" || statusFilter !== "todas" || groupFilter || searchText;
+  if (!active) { $("subtotal-bar").classList.remove("show"); return; }
+  const collected = list.filter(e => e.paid).reduce((s,e) => s + num(e.amount), 0);
+  const pending = list.filter(e => !e.paid).reduce((s,e) => s + num(e.amount), 0);
+  $("subtotal-bar").innerHTML = `
+    <span>${plural(list.length, "clase")}</span>
+    <span class="c">Cobrado <b>${fmtMoney(collected)}</b></span>
+    <span class="p">Pendiente <b>${fmtMoney(pending)}</b></span>
+    <button class="link-btn clear" id="clear-filters" style="padding:0;">Quitar filtros</button>`;
+  $("subtotal-bar").classList.add("show");
+  $("clear-filters").onclick = () => {
+    typeFilter = "todas"; statusFilter = "todas"; groupFilter = ""; searchText = ""; $("search").value = "";
+    render();
+  };
+}
+
+// ----- PAQUETES -----
+function renderPaquetes() {
+  if (!packages.length) {
+    $("packages-list").innerHTML = `<div class="empty-inline">Aún no tienes paquetes. Crea uno para llevar la cuenta de las clases de cada alumno/a.</div>`;
+    return;
+  }
+  const withUse = packages.map(p => ({ p, used: packageUsed(p.id), total: num(p.total) || 1 }));
+  const active = withUse.filter(x => x.used < x.total).sort((a,b) => a.p.title.localeCompare(b.p.title));
+  const done = withUse.filter(x => x.used >= x.total);
+  const card = ({ p, used, total }) => {
+    const pct = Math.min(100, Math.round((used / total) * 100));
+    const left = Math.max(0, total - used);
+    const days = (p.weekdays || []).map(w => WEEKDAYS[w]).join(", ");
+    const owed = entries.filter(e => e.packageId === p.id && !e.paid).reduce((s,e) => s + num(e.amount), 0);
+    return `
+      <div class="card">
+        <div class="item-top">
+          <div>
+            <div class="item-name">${escapeHtml(p.title)}</div>
+            <div class="item-meta">${used} de ${total} clases${num(p.amount) ? ` · ${fmtMoney(num(p.amount))} c/u` : ""}${days ? ` · ${days}` : ""}${owed ? ` · <span style="color:var(--orange)">debe ${fmtMoney(owed)}</span>` : ""}</div>
+          </div>
+          ${left ? `<span class="tag gold">${plural(left, "restante")}</span>` : `<span class="tag green">Completo</span>`}
+        </div>
+        <div class="progress"><div class="progress-fill ${left ? "" : "complete"}" style="width:${pct}%"></div></div>
+        <div class="item-actions">
+          ${left ? `<button class="btn-small gold" data-pkg-add="${p.id}">+ Registrar clase</button>` : `<button class="btn-small" data-pkg-renew="${p.id}">Renovar paquete</button>`}
+          <button class="btn-small" data-pkg-edit="${p.id}">Editar</button>
+        </div>
+      </div>`;
+  };
+  $("packages-list").innerHTML =
+    (active.length ? active.map(card).join("") : `<div class="empty-inline">No hay paquetes activos.</div>`) +
+    (done.length ? `<details class="done-group"><summary>▸ Completados (${done.length})</summary>${done.map(card).join("")}</details>` : "");
+
+  $("packages-list").querySelectorAll("[data-pkg-add]").forEach(b => b.onclick = () => {
+    const p = packages.find(x => x.id === b.dataset.pkgAdd);
+    openEntryModal({ type: "personalizada", title: p.title, amount: num(p.amount) || "", packageId: p.id });
+  });
+  $("packages-list").querySelectorAll("[data-pkg-edit]").forEach(b => b.onclick = () =>
+    openPackageForm(packages.find(x => x.id === b.dataset.pkgEdit)));
+  $("packages-list").querySelectorAll("[data-pkg-renew]").forEach(b => b.onclick = () => {
+    const p = packages.find(x => x.id === b.dataset.pkgRenew);
+    openPackageForm({ title: p.title, total: p.total, amount: p.amount, weekdays: p.weekdays });
+  });
+}
+$("packages-add-btn").onclick = () => openPackageForm(null);
+
+// ----- ESCUELAS (plantillas) -----
+function renderEscuelas() {
+  if (!templates.length) {
+    $("templates-list").innerHTML = `<div class="empty-inline">Agrega las escuelas donde das clase fija. La app te preguntará esos días si diste la clase.</div>`;
+    return;
+  }
+  const mk = curMonthKey();
+  $("templates-list").innerHTML = [...templates].sort((a,b) => a.title.localeCompare(b.title)).map(t => {
+    const days = (t.weekdays || []).map(w => WEEKDAYS[w]).join(", ");
+    const monthCount = entries.filter(e => e.templateId === t.id && e.attended && (e.date || "").slice(0,7) === mk).length;
+    const owed = entries.filter(e => e.templateId === t.id && !e.paid).reduce((s,e) => s + num(e.amount), 0);
+    return `
+      <div class="card">
+        <div class="item-top">
+          <div>
+            <div class="item-name">${escapeHtml(t.title)}</div>
+            <div class="item-meta">${t.level ? escapeHtml(t.level) + " · " : ""}${fmtMoney(num(t.amount))} por clase · ${days || "sin días asignados"}</div>
+            <div class="item-meta">${plural(monthCount, "clase")} este mes${owed ? ` · <span style="color:var(--orange)">por cobrar ${fmtMoney(owed)}</span>` : ""}</div>
+          </div>
+          ${days ? `<span class="tag blue">${(t.weekdays || []).length}×/sem</span>` : ""}
+        </div>
+        <div class="item-actions">
+          <button class="btn-small gold" data-tpl-add="${t.id}">+ Registrar clase</button>
+          <button class="btn-small" data-tpl-edit="${t.id}">Editar</button>
+        </div>
+      </div>`;
+  }).join("");
+  $("templates-list").querySelectorAll("[data-tpl-add]").forEach(b => b.onclick = () => {
+    const t = templates.find(x => x.id === b.dataset.tplAdd);
+    openEntryModal({ type: "fija", title: t.title, amount: num(t.amount) || "", templateId: t.id, notes: t.level ? `Nivel: ${t.level}` : "" });
+  });
+  $("templates-list").querySelectorAll("[data-tpl-edit]").forEach(b => b.onclick = () =>
+    openTemplateForm(templates.find(x => x.id === b.dataset.tplEdit)));
+}
+$("templates-add-btn").onclick = () => openTemplateForm(null);
+
+// ----- RESUMEN -----
+function renderResumen() {
+  const year = todayISO().slice(0,4);
+  let yAtt = 0, yCol = 0, yPen = 0;
+  const map = new Map();
+  entries.forEach(en => {
+    const key = (en.date || "").slice(0,7);
+    if (!key) return;
+    if (!map.has(key)) map.set(key, { attended: 0, collected: 0, pending: 0 });
+    const m = map.get(key);
+    if (en.attended) m.attended += 1;
+    if (en.paid) m.collected += num(en.amount); else m.pending += num(en.amount);
+    if (key.startsWith(year)) {
+      if (en.attended) yAtt += 1;
+      if (en.paid) yCol += num(en.amount); else yPen += num(en.amount);
+    }
+  });
+  $("year-title").textContent = `Año ${year}`;
+  $("year-stats").innerHTML = `
+    <div class="stat"><div class="stat-label">Clases dadas</div><div class="stat-value">${yAtt}</div></div>
+    <div class="stat"><div class="stat-label">Cobrado</div><div class="stat-value ok">${fmtMoney(yCol)}</div></div>
+    <div class="stat"><div class="stat-label">Pendiente</div><div class="stat-value warn">${fmtMoney(yPen)}</div></div>`;
+  const rows = [...map.entries()].sort((a,b) => (a[0] < b[0] ? 1 : -1));
+  $("history-body").innerHTML = rows.length
+    ? rows.map(([key, m]) => `
+        <tr>
+          <td>${monthLabel(key)}</td>
+          <td class="num">${m.attended}</td>
+          <td class="num collected">${fmtMoney(m.collected)}</td>
+          <td class="num pending">${fmtMoney(m.pending)}</td>
+        </tr>`).join("")
+    : `<tr><td colspan="4" style="text-align:center; color:var(--dim); padding:24px 4px;">Aún no hay datos para mostrar.</td></tr>`;
+}
+
+// ---------- HOJA: CLASE ----------
+let currentEntryId = null;
+let currentEntryData = null;
+
+function buildTypePicker(selectedType) {
+  $("entry-type-picker").innerHTML = Object.entries(TYPES).map(([key, t]) =>
+    `<button type="button" class="seg ${selectedType===key?"active":""}" data-type="${key}" style="${selectedType===key?`color:${t.color}`:""}">${t.label}</button>`
+  ).join("");
+  $("entry-type-picker").querySelectorAll("button").forEach(b => {
+    b.onclick = () => { buildTypePicker(b.dataset.type); applyTypeUI(b.dataset.type); };
+  });
+}
+function getSelectedType() {
+  return $("entry-type-picker").querySelector(".seg.active")?.dataset.type || "personalizada";
+}
+function applyTypeUI(type) {
+  $("entry-title-label").textContent = type === "show" ? "Nombre del show" : type === "fija" ? "Escuela" : "Alumno/a";
+  $("entry-template-section").classList.toggle("hidden", type !== "fija" || !templates.length);
+  $("entry-package-section").classList.toggle("hidden", type !== "personalizada");
+  if (type !== "personalizada") $("new-package-fields").classList.remove("visible");
+}
+function populateTemplateSelect(selectedId) {
+  $("entry-template").innerHTML = `<option value="">— Otra / sin escuela guardada —</option>` +
+    templates.map(t => `<option value="${t.id}">${escapeHtml(t.title)}${t.level ? " · " + escapeHtml(t.level) : ""}</option>`).join("");
+  $("entry-template").value = selectedId || "";
+}
+function populatePackageSelect(selectedId) {
+  const opts = packages.map(p => {
+    const used = packageUsed(p.id);
+    const label = `${p.title} — ${used}/${p.total}${used >= num(p.total) ? " (completo)" : ""}`;
+    return `<option value="${p.id}">${escapeHtml(label)}</option>`;
+  }).join("");
+  $("entry-package").innerHTML = `<option value="">— Clase suelta (sin paquete) —</option>${opts}<option value="__new__">+ Crear paquete nuevo</option>`;
+  $("entry-package").value = selectedId || "";
+}
+$("entry-template").onchange = () => {
+  const t = templates.find(x => x.id === $("entry-template").value);
+  if (!t) return;
+  $("entry-title").value = t.title;
+  $("entry-amount").value = num(t.amount) || "";
+  $("entry-notes").value = t.level ? `Nivel: ${t.level}` : "";
+};
+$("entry-package").onchange = () => {
+  const v = $("entry-package").value;
+  const isNew = v === "__new__";
+  $("new-package-fields").classList.toggle("visible", isNew);
+  if (isNew) { $("new-package-name").value = $("entry-title").value; $("new-package-total").value = ""; return; }
+  const p = packages.find(x => x.id === v);
+  if (p) {
+    $("entry-title").value = p.title;
+    if (num(p.amount)) $("entry-amount").value = num(p.amount);
+  }
+};
+
+function openEntryModal(entry) {
+  currentEntryId = entry?.id || null;
+  currentEntryData = entry && entry.id ? entry : null;
+  const type = entry?.type || "personalizada";
+  buildTypePicker(type);
+  populateTemplateSelect(entry?.templateId);
+  populatePackageSelect(entry?.packageId);
+  applyTypeUI(type);
+  $("entry-date").value = entry?.date || todayISO();
+  $("entry-title").value = entry?.title || "";
+  $("entry-amount").value = entry?.amount ?? "";
+  $("entry-paid").checked = !!entry?.paid;
+  $("entry-attended").checked = entry?.attended !== undefined ? entry.attended : true;
+  $("entry-notes").value = entry?.notes || "";
+  $("new-package-fields").classList.remove("visible");
+  $("entry-modal-title").textContent = currentEntryId ? "Editar clase" : "Nueva clase";
+  $("entry-submit-btn").textContent = currentEntryId ? "Guardar cambios" : "Guardar";
+  $("entry-extra").classList.toggle("hidden", !currentEntryId);
+  openSheet("entry-overlay");
+}
+$("entry-cancel-btn").onclick = () => closeSheet("entry-overlay");
+$("entry-delete-btn").onclick = () => {
+  if (currentEntryData) removeEntry(currentEntryData);
+  closeSheet("entry-overlay");
+};
+$("entry-duplicate-btn").onclick = () => {
+  if (!currentEntryData) return;
+  const { id, ...rest } = currentEntryData;
+  openEntryModal({ ...rest, date: todayISO(), paid: false, attended: true });
+};
+
+$("entry-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = $("entry-title").value.trim();
+  if (!title) return;
+  const type = getSelectedType();
+  const entry = {
+    id: currentEntryId || uidGen(),
+    date: $("entry-date").value || todayISO(),
+    type, title,
+    amount: num($("entry-amount").value),
+    paid: $("entry-paid").checked,
+    attended: $("entry-attended").checked,
+    notes: $("entry-notes").value.trim(),
+  };
+  if (type === "fija" && $("entry-template").value) entry.templateId = $("entry-template").value;
+  if (type === "personalizada") {
+    const sel = $("entry-package").value;
+    if (sel === "__new__") {
+      const newPkg = {
+        id: uidGen(),
+        title: $("new-package-name").value.trim() || title,
+        total: num($("new-package-total").value) || 10,
+        usedBase: 0,
+        amount: entry.amount,
+        weekdays: [],
+      };
+      await savePackage(newPkg);
+      entry.packageId = newPkg.id;
+    } else if (sel) {
+      entry.packageId = sel;
+    }
+  }
+  closeSheet("entry-overlay");
+  await saveEntry(entry);
+  toast(currentEntryId ? "Cambios guardados" : "Clase registrada ✓");
+};
+
+// ---------- HOJA: PAQUETE ----------
+let currentPkgId = null;
+let selectedPkgWeekdays = [];
+function buildWeekdayPicker(containerId, getSel, setSel) {
+  const el = $(containerId);
+  el.innerHTML = WEEKDAYS.map((w,i) =>
+    `<button type="button" class="weekday-opt ${getSel().includes(i)?"active":""}" data-day="${i}">${w}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => {
+    b.onclick = () => {
+      const day = Number(b.dataset.day);
+      const cur = getSel();
+      setSel(cur.includes(day) ? cur.filter(d => d !== day) : [...cur, day].sort());
+      buildWeekdayPicker(containerId, getSel, setSel);
+    };
+  });
+}
+function openPackageForm(pkg) {
+  currentPkgId = pkg?.id || null;
+  $("pkg-title").value = pkg?.title || "";
+  $("pkg-total").value = pkg?.total ?? 10;
+  $("pkg-used-base").value = pkg?.id ? (pkg.usedBase || "") : "";
+  $("pkg-amount").value = pkg?.amount || "";
+  selectedPkgWeekdays = pkg?.weekdays ? [...pkg.weekdays] : [];
+  buildWeekdayPicker("pkg-weekdays", () => selectedPkgWeekdays, (v) => selectedPkgWeekdays = v);
+  $("package-modal-title").textContent = currentPkgId ? "Editar paquete" : "Nuevo paquete";
+  $("pkg-delete-btn").parentElement.classList.toggle("hidden", !currentPkgId);
+  openSheet("package-form-overlay");
+}
+$("pkg-cancel-btn").onclick = () => closeSheet("package-form-overlay");
+$("pkg-delete-btn").onclick = async () => {
+  if (!currentPkgId) return;
+  const p = packages.find(x => x.id === currentPkgId);
+  const ok = await confirmSheet({
+    title: `¿Eliminar el paquete de ${p?.title || ""}?`,
+    text: "Las clases ya registradas se conservan, pero dejarán de contar para este paquete.",
+    ok: "Eliminar", danger: true,
+  });
+  if (!ok) return;
+  closeSheet("package-form-overlay");
+  await deletePackage(currentPkgId);
+  toast("Paquete eliminado", () => savePackage(p));
+};
+$("package-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = $("pkg-title").value.trim();
+  if (!title) return;
+  closeSheet("package-form-overlay");
+  await savePackage({
+    id: currentPkgId || uidGen(),
+    title,
+    total: num($("pkg-total").value) || 10,
+    usedBase: num($("pkg-used-base").value),
+    amount: num($("pkg-amount").value),
+    weekdays: selectedPkgWeekdays,
+  });
+  toast("Paquete guardado ✓");
+};
+
+// ---------- HOJA: ESCUELA ----------
+let currentTplId = null;
+let selectedWeekdays = [];
+function openTemplateForm(tpl) {
+  currentTplId = tpl?.id || null;
+  selectedWeekdays = tpl?.weekdays ? [...tpl.weekdays] : [];
+  $("tpl-title").value = tpl?.title || "";
+  $("tpl-level").value = tpl?.level || "";
+  $("tpl-amount").value = tpl?.amount || "";
+  buildWeekdayPicker("tpl-weekdays", () => selectedWeekdays, (v) => selectedWeekdays = v);
+  $("template-modal-title").textContent = currentTplId ? "Editar escuela" : "Nueva escuela";
+  $("tpl-delete-btn").parentElement.classList.toggle("hidden", !currentTplId);
+  openSheet("template-form-overlay");
+}
+$("tpl-cancel-btn").onclick = () => closeSheet("template-form-overlay");
+$("tpl-delete-btn").onclick = async () => {
+  if (!currentTplId) return;
+  const t = templates.find(x => x.id === currentTplId);
+  const ok = await confirmSheet({
+    title: `¿Eliminar ${t?.title || "esta escuela"}?`,
+    text: "Las clases ya registradas se conservan. Solo se quita la escuela y su recordatorio.",
+    ok: "Eliminar", danger: true,
+  });
+  if (!ok) return;
+  closeSheet("template-form-overlay");
+  await deleteTemplate(currentTplId);
+  toast("Escuela eliminada", () => saveTemplate(t));
+};
+$("template-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = $("tpl-title").value.trim();
+  if (!title) return;
+  closeSheet("template-form-overlay");
+  await saveTemplate({
+    id: currentTplId || uidGen(),
+    title,
+    level: $("tpl-level").value.trim(),
+    amount: num($("tpl-amount").value),
+    weekdays: selectedWeekdays,
+  });
+  toast("Escuela guardada ✓");
+};
+
+// Service worker (para instalarla como app)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+}
+</script>
+</body>
+</html>
