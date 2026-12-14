@@ -1,5 +1,5 @@
 // Cambia el número de versión cada vez que subas cambios para forzar la actualización.
-const CACHE_NAME = "azukrr-v2";
+const CACHE_NAME = "azukrr-v3";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {

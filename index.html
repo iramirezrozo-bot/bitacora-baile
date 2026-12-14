@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
 <link rel="manifest" href="manifest.json" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
   :root {
@@ -326,6 +327,22 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .toast button { background: none; border: none; color: #A0661A; font-weight: 700; cursor: pointer; font-size: 13px; padding: 0; text-transform: uppercase; }
 
+  #upcoming-wrap .section-head, #reminders-wrap .section-head { margin-top: 24px; }
+  #gcal-banner + #reminders-wrap .section-head:first-child { margin-top: 18px; }
+  .gcal-banner { display: flex; align-items: center; gap: 12px; border-color: rgba(111,169,201,0.5); margin-bottom: 4px; }
+  .gcal-banner .txt { flex: 1; font-size: 13px; line-height: 1.4; }
+  .gcal-banner .txt b { color: var(--blue); }
+  .icon-round { position: relative; }
+  .icon-round .badge-dot { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); display: none; }
+  .icon-round .badge-dot.show { display: block; }
+  .settings-block + .settings-block { margin-top: 10px; }
+  .gcal-logo { width: 34px; height: 34px; border-radius: 9px; background: #fff; display: grid; place-items: center; flex-shrink: 0; }
+  .gcal-logo svg { width: 22px; height: 22px; }
+  .setup-note { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.5; }
+  .show-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line2); }
+  .show-item:last-child { border-bottom: none; }
+  .show-item .when { font-size: 11.5px; color: var(--pink); font-weight: 600; }
+
   @media (max-width: 420px) {
     .stat-value { font-size: 18px; }
     .stat { padding: 12px 10px; }
@@ -358,8 +375,9 @@
           <div class="eyebrow" id="today-label"></div>
           <h1 class="view-title" id="view-title">Hoy</h1>
         </div>
-        <button class="icon-round" id="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        <button class="icon-round" id="settings-btn" title="Ajustes" aria-label="Ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span class="badge-dot" id="settings-dot"></span>
         </button>
       </div>
     </header>
@@ -367,7 +385,9 @@
     <main>
       <!-- HOY -->
       <section class="view" id="view-hoy">
+        <div id="gcal-banner"></div>
         <div id="reminders-wrap"></div>
+        <div id="upcoming-wrap"></div>
 
         <div class="section-head"><h2 class="section-title">Tus números</h2></div>
         <div class="stats">
@@ -504,6 +524,22 @@
         </div>
       </div>
 
+      <div class="grid2">
+        <div class="field">
+          <label for="entry-time">Hora (opcional)</label>
+          <input type="time" id="entry-time" />
+        </div>
+        <div class="field">
+          <label for="entry-duration">Duración</label>
+          <select id="entry-duration" class="duration-select"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="entry-place">Lugar (opcional)</label>
+        <input type="text" id="entry-place" placeholder="Ej: Hacienda El Paraíso, Cali" />
+      </div>
+
       <div class="switches">
         <label class="switch att"><input type="checkbox" id="entry-attended" checked /><span>Asistida</span></label>
         <label class="switch paid"><input type="checkbox" id="entry-paid" /><span>Ya me pagaron</span></label>
@@ -550,8 +586,18 @@
         <div class="help">Ej: si ya diste 8 de 10, escribe 8 y quedan 2.</div>
       </div>
       <div class="field">
-        <span class="field-label">Días de clase (para el recordatorio)</span>
+        <span class="field-label">Días de clase</span>
         <div class="weekday-picker" id="pkg-weekdays"></div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="pkg-time">Hora de la clase</label>
+          <input type="time" id="pkg-time" />
+        </div>
+        <div class="field">
+          <label for="pkg-duration">Duración</label>
+          <select id="pkg-duration" class="duration-select"></select>
+        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="pkg-cancel-btn">Cancelar</button>
@@ -581,8 +627,18 @@
         </div>
       </div>
       <div class="field">
-        <span class="field-label">Días de clase (para el recordatorio)</span>
+        <span class="field-label">Días de clase</span>
         <div class="weekday-picker" id="tpl-weekdays"></div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="tpl-time">Hora de la clase</label>
+          <input type="time" id="tpl-time" />
+        </div>
+        <div class="field">
+          <label for="tpl-duration">Duración</label>
+          <select id="tpl-duration" class="duration-select"></select>
+        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="tpl-cancel-btn">Cancelar</button>
@@ -590,6 +646,43 @@
       </div>
       <div class="modal-extra"><span></span><button type="button" class="link-btn danger" id="tpl-delete-btn">Eliminar escuela</button></div>
     </form>
+  </div>
+
+  <!-- SETTINGS SHEET -->
+  <div class="overlay" id="settings-overlay">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <h2 class="modal-title">Ajustes</h2>
+      <div class="card settings-block">
+        <div class="item-top" style="align-items:center;">
+          <div class="gcal-logo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2" fill="#fff" stroke="#4285F4" stroke-width="2"/><path d="M3 9h18" stroke="#4285F4" stroke-width="2"/><text x="12" y="18.5" font-size="8" font-family="Arial" font-weight="700" fill="#4285F4" text-anchor="middle">31</text></svg></div>
+          <div style="flex:1; min-width:0;">
+            <div class="item-name">Google Calendar</div>
+            <div class="item-meta" id="gcal-status">No conectado</div>
+          </div>
+        </div>
+        <div id="gcal-options" class="hidden" style="margin-top:14px;">
+          <div class="grid2">
+            <div class="field">
+              <label for="gcal-remind-clases">Aviso clases</label>
+              <select id="gcal-remind-clases"></select>
+            </div>
+            <div class="field">
+              <label for="gcal-remind-shows">Aviso shows</label>
+              <select id="gcal-remind-shows"></select>
+            </div>
+          </div>
+        </div>
+        <div class="item-actions" id="gcal-actions"></div>
+        <div class="setup-note hidden" id="gcal-setup-note">
+          Falta pegar el <b>ID de cliente de Google</b> en el archivo index.html (busca <code>GOOGLE_CLIENT_ID</code>). Sigue la guía que te envié.
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="logout-btn">Cerrar sesión</button>
+        <button type="button" class="btn-primary" id="settings-close-btn">Listo</button>
+      </div>
+    </div>
   </div>
 
   <!-- CONFIRM SHEET -->
@@ -627,6 +720,12 @@ const firebaseConfig = {
   appId: "1:895023591229:web:c16da9d5b5e99064151f54"
 };
 
+// ======================================================================
+// GOOGLE CALENDAR: pega aquí tu "ID de cliente" de OAuth (ver guía)
+// Termina en .apps.googleusercontent.com
+// ======================================================================
+const GOOGLE_CLIENT_ID = "PEGA_AQUI_TU_CLIENT_ID.apps.googleusercontent.com";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -648,7 +747,8 @@ let statusFilter = "todas";
 let groupFilter = "";      // "" | "tpl:<id>" | "pkg:<id>"
 let searchText = "";
 let collapsedMonths = {};
-let unsubEntries = null, unsubTemplates = null, unsubPackages = null;
+let unsubEntries = null, unsubTemplates = null, unsubPackages = null, unsubSettings = null;
+let gcal = null; // ajustes de Google Calendar guardados en Firestore
 
 // ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
@@ -669,6 +769,18 @@ const dayParts = (iso) => {
 };
 const plural = (n, s, p) => `${n} ${n === 1 ? s : (p || s + "s")}`;
 const normalize = (s) => (s || "").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const fmtTime = (t) => {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const d = new Date(2000, 0, 1, h, m);
+  return d.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ");
+};
+const DURATIONS = [30, 45, 60, 90, 120, 180, 240, 300];
+const durLabel = (m) => m < 60 ? `${m} min` : (m % 60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m/60} h`);
+document.querySelectorAll(".duration-select").forEach(sel => {
+  sel.innerHTML = DURATIONS.map(m => `<option value="${m}">${durLabel(m)}</option>`).join("");
+  sel.value = "60";
+});
 const uidGen = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 function escapeHtml(str) {
   const d = document.createElement("div");
@@ -774,12 +886,15 @@ onAuthStateChanged(auth, (user) => {
     setTab(VIEW_TITLES[saved] ? saved : "hoy");
   } else {
     uid = null;
+    document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
     $("login-screen").style.display = "block";
     $("app").style.display = "none";
     if (unsubEntries) unsubEntries();
     if (unsubTemplates) unsubTemplates();
     if (unsubPackages) unsubPackages();
-    entries = []; templates = []; packages = [];
+    if (unsubSettings) unsubSettings();
+    entries = []; templates = []; packages = []; gcal = null; syncPending = false;
+    clearGoogleToken();
   }
 });
 
@@ -787,15 +902,21 @@ onAuthStateChanged(auth, (user) => {
 function attachListeners() {
   unsubEntries = onSnapshot(collection(db, "users", uid, "entries"), (snap) => {
     entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
+    render(); scheduleSync();
   });
   unsubTemplates = onSnapshot(collection(db, "users", uid, "templates"), (snap) => {
     templates = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
+    render(); scheduleSync();
   });
   unsubPackages = onSnapshot(collection(db, "users", uid, "packages"), (snap) => {
     packages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
+    render(); scheduleSync();
+  });
+  unsubSettings = onSnapshot(doc(db, "users", uid, "settings", "gcal"), (snap) => {
+    const firstLoad = gcal === null;
+    gcal = snap.exists() ? snap.data() : {};
+    renderGcalUI();
+    if (firstLoad && gcal.enabled) scheduleSync();
   });
 }
 const entryRef = (id) => doc(db, "users", uid, "entries", id);
@@ -849,7 +970,8 @@ function render() {
 function rowHTML(en) {
   const t = TYPES[en.type] || TYPES.personalizada;
   const { d, m } = dayParts(en.date);
-  const meta = [t.label];
+  const meta = [en.time ? `${fmtTime(en.time)} · ${t.label}` : t.label];
+  if (en.place) meta.push(escapeHtml(en.place));
   if (en.packageId) {
     const pkg = packages.find(p => p.id === en.packageId);
     if (pkg) meta.push(`Paquete ${packageUsed(pkg.id)}/${pkg.total}`);
@@ -944,11 +1066,32 @@ function renderHoy() {
     };
   });
 
+  // Próximos shows y clases agendadas a futuro
+  const upcoming = entries.filter(e => e.date > today || (e.date === today && e.type === "show"))
+    .sort((a,b) => (a.date + (a.time||"")) < (b.date + (b.time||"")) ? -1 : 1).slice(0, 5);
+  $("upcoming-wrap").innerHTML = upcoming.length ? `
+    <div class="section-head"><h2 class="section-title">Próximos en tu agenda</h2></div>
+    <div class="list-card">${upcoming.map(e => {
+      const t = TYPES[e.type] || TYPES.personalizada;
+      const dt = new Date(e.date + "T00:00:00").toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
+      return `<div class="show-item" data-id="${e.id}" style="cursor:pointer;">
+        <div class="debt-body">
+          <div class="when" style="color:${t.color}">${dt}${e.time ? " · " + fmtTime(e.time) : ""}</div>
+          <div class="debt-name">${e.type === "show" ? "Show · " : ""}${escapeHtml(e.title)}</div>
+          ${e.place ? `<div class="debt-meta">${escapeHtml(e.place)}</div>` : ""}
+        </div>
+        <div class="row-amount">${fmtMoney(num(e.amount))}</div>
+      </div>`;
+    }).join("")}</div>` : "";
+  $("upcoming-wrap").querySelectorAll(".show-item").forEach(el => {
+    el.onclick = () => openEntryModal(entries.find(e => e.id === el.dataset.id));
+  });
+
   // Estadísticas del mes
   const mk = curMonthKey();
   let pending = 0, collected = 0, attended = 0;
   entries.forEach(en => {
-    if (!en.paid) pending += num(en.amount);
+    if (!en.paid && en.date <= today) pending += num(en.amount);
     if ((en.date || "").slice(0,7) === mk) {
       if (en.paid) collected += num(en.amount);
       if (en.attended) attended += 1;
@@ -960,7 +1103,7 @@ function renderHoy() {
 
   // Te deben (agrupado por persona / escuela)
   const groups = new Map();
-  entries.filter(e => !e.paid && num(e.amount) > 0).forEach(e => {
+  entries.filter(e => !e.paid && num(e.amount) > 0 && e.date <= today).forEach(e => {
     const key = normalize(e.title);
     if (!groups.has(key)) groups.set(key, { title: e.title, list: [], total: 0 });
     const g = groups.get(key);
@@ -1127,7 +1270,7 @@ function renderPaquetes() {
         <div class="item-top">
           <div>
             <div class="item-name">${escapeHtml(p.title)}</div>
-            <div class="item-meta">${used} de ${total} clases${num(p.amount) ? ` · ${fmtMoney(num(p.amount))} c/u` : ""}${days ? ` · ${days}` : ""}${owed ? ` · <span style="color:var(--orange)">debe ${fmtMoney(owed)}</span>` : ""}</div>
+            <div class="item-meta">${used} de ${total} clases${num(p.amount) ? ` · ${fmtMoney(num(p.amount))} c/u` : ""}${days ? ` · ${days}` : ""}${p.time ? ` · ${fmtTime(p.time)}` : ""}${owed ? ` · <span style="color:var(--orange)">debe ${fmtMoney(owed)}</span>` : ""}</div>
           </div>
           ${left ? `<span class="tag gold">${plural(left, "restante")}</span>` : `<span class="tag green">Completo</span>`}
         </div>
@@ -1171,7 +1314,7 @@ function renderEscuelas() {
         <div class="item-top">
           <div>
             <div class="item-name">${escapeHtml(t.title)}</div>
-            <div class="item-meta">${t.level ? escapeHtml(t.level) + " · " : ""}${fmtMoney(num(t.amount))} por clase · ${days || "sin días asignados"}</div>
+            <div class="item-meta">${t.level ? escapeHtml(t.level) + " · " : ""}${fmtMoney(num(t.amount))} por clase · ${days || "sin días asignados"}${t.time ? " · " + fmtTime(t.time) : ""}</div>
             <div class="item-meta">${plural(monthCount, "clase")} este mes${owed ? ` · <span style="color:var(--orange)">por cobrar ${fmtMoney(owed)}</span>` : ""}</div>
           </div>
           ${days ? `<span class="tag blue">${(t.weekdays || []).length}×/sem</span>` : ""}
@@ -1234,7 +1377,10 @@ function buildTypePicker(selectedType) {
     `<button type="button" class="seg ${selectedType===key?"active":""}" data-type="${key}" style="${selectedType===key?`color:${t.color}`:""}">${t.label}</button>`
   ).join("");
   $("entry-type-picker").querySelectorAll("button").forEach(b => {
-    b.onclick = () => { buildTypePicker(b.dataset.type); applyTypeUI(b.dataset.type); };
+    b.onclick = () => {
+      buildTypePicker(b.dataset.type); applyTypeUI(b.dataset.type);
+      if (!currentEntryId) $("entry-duration").value = b.dataset.type === "show" ? "120" : "60";
+    };
   });
 }
 function getSelectedType() {
@@ -1263,6 +1409,8 @@ function populatePackageSelect(selectedId) {
 $("entry-template").onchange = () => {
   const t = templates.find(x => x.id === $("entry-template").value);
   if (!t) return;
+  if (t.time) $("entry-time").value = t.time;
+  if (t.duration) $("entry-duration").value = String(t.duration);
   $("entry-title").value = t.title;
   $("entry-amount").value = num(t.amount) || "";
   $("entry-notes").value = t.level ? `Nivel: ${t.level}` : "";
@@ -1274,6 +1422,8 @@ $("entry-package").onchange = () => {
   if (isNew) { $("new-package-name").value = $("entry-title").value; $("new-package-total").value = ""; return; }
   const p = packages.find(x => x.id === v);
   if (p) {
+    if (p.time) $("entry-time").value = p.time;
+    if (p.duration) $("entry-duration").value = String(p.duration);
     $("entry-title").value = p.title;
     if (num(p.amount)) $("entry-amount").value = num(p.amount);
   }
@@ -1293,6 +1443,10 @@ function openEntryModal(entry) {
   $("entry-paid").checked = !!entry?.paid;
   $("entry-attended").checked = entry?.attended !== undefined ? entry.attended : true;
   $("entry-notes").value = entry?.notes || "";
+  $("entry-time").value = entry?.time || "";
+  $("entry-duration").value = String(entry?.duration || (type === "show" ? 120 : 60));
+  $("entry-place").value = entry?.place || "";
+  if (!entry?.id && $("entry-date").value > todayISO()) $("entry-attended").checked = false;
   $("new-package-fields").classList.remove("visible");
   $("entry-modal-title").textContent = currentEntryId ? "Editar clase" : "Nueva clase";
   $("entry-submit-btn").textContent = currentEntryId ? "Guardar cambios" : "Guardar";
@@ -1300,6 +1454,10 @@ function openEntryModal(entry) {
   openSheet("entry-overlay");
 }
 $("entry-cancel-btn").onclick = () => closeSheet("entry-overlay");
+// Si la fecha es futura (ej. un show agendado), aún no está "asistida"
+$("entry-date").addEventListener("change", () => {
+  if ($("entry-date").value > todayISO()) $("entry-attended").checked = false;
+});
 $("entry-delete-btn").onclick = () => {
   if (currentEntryData) removeEntry(currentEntryData);
   closeSheet("entry-overlay");
@@ -1323,6 +1481,9 @@ $("entry-form").onsubmit = async (e) => {
     paid: $("entry-paid").checked,
     attended: $("entry-attended").checked,
     notes: $("entry-notes").value.trim(),
+    time: $("entry-time").value || "",
+    duration: num($("entry-duration").value) || 60,
+    place: $("entry-place").value.trim(),
   };
   if (type === "fija" && $("entry-template").value) entry.templateId = $("entry-template").value;
   if (type === "personalizada") {
@@ -1335,6 +1496,7 @@ $("entry-form").onsubmit = async (e) => {
         usedBase: 0,
         amount: entry.amount,
         weekdays: [],
+        since: entry.date,
       };
       await savePackage(newPkg);
       entry.packageId = newPkg.id;
@@ -1370,6 +1532,8 @@ function openPackageForm(pkg) {
   $("pkg-used-base").value = pkg?.id ? (pkg.usedBase || "") : "";
   $("pkg-amount").value = pkg?.amount || "";
   selectedPkgWeekdays = pkg?.weekdays ? [...pkg.weekdays] : [];
+  $("pkg-time").value = pkg?.time || "";
+  $("pkg-duration").value = String(pkg?.duration || 60);
   buildWeekdayPicker("pkg-weekdays", () => selectedPkgWeekdays, (v) => selectedPkgWeekdays = v);
   $("package-modal-title").textContent = currentPkgId ? "Editar paquete" : "Nuevo paquete";
   $("pkg-delete-btn").parentElement.classList.toggle("hidden", !currentPkgId);
@@ -1401,6 +1565,9 @@ $("package-form").onsubmit = async (e) => {
     usedBase: num($("pkg-used-base").value),
     amount: num($("pkg-amount").value),
     weekdays: selectedPkgWeekdays,
+    time: $("pkg-time").value || "",
+    duration: num($("pkg-duration").value) || 60,
+    since: packages.find(x => x.id === currentPkgId)?.since || todayISO(),
   });
   toast("Paquete guardado ✓");
 };
@@ -1414,6 +1581,8 @@ function openTemplateForm(tpl) {
   $("tpl-title").value = tpl?.title || "";
   $("tpl-level").value = tpl?.level || "";
   $("tpl-amount").value = tpl?.amount || "";
+  $("tpl-time").value = tpl?.time || "";
+  $("tpl-duration").value = String(tpl?.duration || 60);
   buildWeekdayPicker("tpl-weekdays", () => selectedWeekdays, (v) => selectedWeekdays = v);
   $("template-modal-title").textContent = currentTplId ? "Editar escuela" : "Nueva escuela";
   $("tpl-delete-btn").parentElement.classList.toggle("hidden", !currentTplId);
@@ -1444,9 +1613,360 @@ $("template-form").onsubmit = async (e) => {
     level: $("tpl-level").value.trim(),
     amount: num($("tpl-amount").value),
     weekdays: selectedWeekdays,
+    time: $("tpl-time").value || "",
+    duration: num($("tpl-duration").value) || 60,
+    since: templates.find(x => x.id === currentTplId)?.since || todayISO(),
   });
   toast("Escuela guardada ✓");
 };
+
+// ======================================================================
+// GOOGLE CALENDAR
+// La app crea dos calendarios propios ("Azukrr · Clases" y "Azukrr · Shows")
+// y solo puede tocar esos dos (permiso calendar.app.created).
+// Cada evento lleva una marca interna (azu) para saber a qué clase corresponde.
+// ======================================================================
+const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Bogota";
+const BYDAY = ["SU","MO","TU","WE","TH","FR","SA"];
+const COLOR = { personalizada: "5", fija: "9", show: "11" }; // Banana, Arándano, Tomate
+const REMIND_CLASES = [[0,"Sin aviso"],[10,"10 min antes"],[15,"15 min antes"],[30,"30 min antes"],[60,"1 hora antes"],[120,"2 horas antes"]];
+const REMIND_SHOWS  = [[0,"Sin aviso"],[30,"30 min antes"],[60,"1 hora antes"],[120,"2 horas antes"],[180,"3 horas antes"],[1440,"1 día antes"]];
+const clientIdMissing = () => !GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.startsWith("PEGA_AQUI");
+
+let gToken = null, gTokenExp = 0;
+let syncTimer = null, syncing = false, syncAgain = false, syncPending = false, lastSyncError = "";
+
+try {
+  const t = JSON.parse(sessionStorage.getItem("azu-gtoken") || "null");
+  if (t && t.exp > Date.now() + 60000) { gToken = t.token; gTokenExp = t.exp; }
+} catch {}
+const tokenValid = () => !!gToken && gTokenExp > Date.now() + 60000;
+function clearGoogleToken() {
+  gToken = null; gTokenExp = 0;
+  try { sessionStorage.removeItem("azu-gtoken"); } catch {}
+}
+
+// Debe llamarse directamente desde un toque del usuario (si no, el navegador bloquea la ventana)
+function requestGoogleToken(prompt) {
+  return new Promise((resolve, reject) => {
+    if (clientIdMissing()) return reject(Object.assign(new Error("Falta el ID de cliente de Google"), { code: "noclient" }));
+    if (!window.google?.accounts?.oauth2) return reject(Object.assign(new Error("Google aún no carga, intenta de nuevo"), { code: "gis" }));
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GCAL_SCOPE,
+      callback: (r) => {
+        if (r.error) return reject(Object.assign(new Error(r.error), { code: r.error }));
+        if (!google.accounts.oauth2.hasGrantedAllScopes(r, GCAL_SCOPE))
+          return reject(Object.assign(new Error("No se dio permiso al calendario"), { code: "scope" }));
+        gToken = r.access_token;
+        gTokenExp = Date.now() + (Number(r.expires_in) || 3600) * 1000;
+        try { sessionStorage.setItem("azu-gtoken", JSON.stringify({ token: gToken, exp: gTokenExp })); } catch {}
+        resolve(gToken);
+      },
+      error_callback: (e) => reject(Object.assign(new Error(e?.type === "popup_closed" ? "Cerraste la ventana de Google" : "No se pudo abrir la ventana de Google"), { code: e?.type })),
+    });
+    client.requestAccessToken({ prompt });
+  });
+}
+
+async function gfetch(path, { method = "GET", body, query } = {}) {
+  const url = new URL("https://www.googleapis.com/calendar/v3" + path);
+  if (query) Object.entries(query).forEach(([k, v]) => v != null && url.searchParams.set(k, v));
+  const res = await fetch(url, {
+    method,
+    headers: { Authorization: `Bearer ${gToken}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new Error(data?.error?.message || `Error ${res.status}`);
+    err.status = res.status;
+    if (res.status === 401) clearGoogleToken();
+    throw err;
+  }
+  return data;
+}
+
+async function saveGcalSettings(patch) {
+  gcal = { ...(gcal || {}), ...patch };
+  await setDoc(doc(db, "users", uid, "settings", "gcal"), gcal, { merge: true });
+}
+
+async function ensureCalendar(key, summary, description) {
+  const id = gcal?.[key];
+  if (id) {
+    try { await gfetch(`/calendars/${encodeURIComponent(id)}`); return id; }
+    catch (e) { if (![403, 404, 410].includes(e.status)) throw e; }
+  }
+  const cal = await gfetch("/calendars", { method: "POST", body: { summary, description, timeZone: TZ } });
+  await saveGcalSettings({ [key]: cal.id });
+  return cal.id;
+}
+
+// ---- fechas ----
+const pad = (n) => String(n).padStart(2, "0");
+const localISO = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function addDaysISO(iso, n) { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return localISO(d); }
+function eventTimes(date, time, duration) {
+  if (!time) return { start: { date }, end: { date: addDaysISO(date, 1) } };
+  const s = new Date(`${date}T${time}:00`);
+  const e = new Date(s.getTime() + (num(duration) || 60) * 60000);
+  const fmt = (d) => `${localISO(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+  return { start: { dateTime: fmt(s), timeZone: TZ }, end: { dateTime: fmt(e), timeZone: TZ } };
+}
+function firstOnOrAfter(iso, weekdays) {
+  for (let i = 0; i < 7; i++) {
+    const d = addDaysISO(iso, i);
+    if (weekdays.includes(new Date(d + "T00:00:00").getDay())) return d;
+  }
+  return iso;
+}
+const appLink = () => location.origin + location.pathname;
+function reminders(isShow, timed) {
+  const m = num(isShow ? (gcal?.remindShows ?? 120) : (gcal?.remindClases ?? 30));
+  if (!m || !timed) return { useDefault: false, overrides: [] };
+  return { useDefault: false, overrides: [{ method: "popup", minutes: m }] };
+}
+function hashStr(str) { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return String(h); }
+
+// Fecha de inicio estable para escuelas y paquetes (para no reescribir el pasado cada día)
+function sinceFor(kind, item) {
+  if (item.since) return item.since;
+  const ds = entries.filter(e => (kind === "tpl" ? e.templateId : e.packageId) === item.id).map(e => e.date).sort();
+  return ds[0] || todayISO();
+}
+
+// Lo que debería existir en Google Calendar según los datos de la app
+function desiredEvents() {
+  const out = [];
+  const lines = (...xs) => xs.filter(Boolean).join("\n");
+
+  templates.forEach(t => {
+    const wd = t.weekdays || [];
+    if (!wd.length) return;
+    const start = firstOnOrAfter(sinceFor("tpl", t), wd);
+    out.push({ key: "tpl:" + t.id, cal: "clases", body: {
+      summary: `Clase fija · ${t.title}${t.level ? " (" + t.level + ")" : ""}`,
+      description: lines(`Valor: ${fmtMoney(num(t.amount))}`, `Confirma tu asistencia: ${appLink()}`),
+      colorId: COLOR.fija,
+      ...eventTimes(start, t.time, t.duration),
+      recurrence: [`RRULE:FREQ=WEEKLY;BYDAY=${wd.map(d => BYDAY[d]).join(",")}`],
+      reminders: reminders(false, !!t.time),
+    }});
+  });
+
+  packages.forEach(p => {
+    const wd = p.weekdays || [];
+    const planned = num(p.total) - num(p.usedBase);
+    if (!wd.length || planned <= 0) return;
+    const start = firstOnOrAfter(sinceFor("pkg", p), wd);
+    out.push({ key: "pkg:" + p.id, cal: "clases", body: {
+      summary: `Clase · ${p.title} (paquete)`,
+      description: lines(`Paquete de ${p.total} clases`, num(p.amount) ? `Valor por clase: ${fmtMoney(num(p.amount))}` : "", `Confirma tu asistencia: ${appLink()}`),
+      colorId: COLOR.personalizada,
+      ...eventTimes(start, p.time, p.duration),
+      recurrence: [`RRULE:FREQ=WEEKLY;BYDAY=${wd.map(d => BYDAY[d]).join(",")};COUNT=${planned}`],
+      reminders: reminders(false, !!p.time),
+    }});
+  });
+
+  // Clases sueltas y shows (las de escuela/paquete ya salen en su evento repetido,
+  // salvo que hayan sido en un día distinto al habitual)
+  const cutoff = addDaysISO(todayISO(), -90);
+  entries.forEach(e => {
+    if (!e.date || e.date < cutoff) return;
+    if (e.templateId || e.packageId) {
+      const owner = e.templateId ? templates.find(t => t.id === e.templateId) : packages.find(p => p.id === e.packageId);
+      const wd = owner?.weekdays || [];
+      if (owner && wd.includes(new Date(e.date + "T00:00:00").getDay())) return;
+    }
+    const isShow = e.type === "show";
+    const t = TYPES[e.type] || TYPES.personalizada;
+    const estado = e.date <= todayISO()
+      ? [e.attended ? "Asistida" : "No asistida", e.paid ? "Pagada" : "Por cobrar"].join(" · ")
+      : (e.paid ? "Ya pagado" : "Pendiente de pago");
+    out.push({ key: "ent:" + e.id, cal: isShow ? "shows" : "clases", body: {
+      summary: `${isShow ? "Show" : t.label} · ${e.title}`,
+      description: lines(`Valor: ${fmtMoney(num(e.amount))}`, `Estado: ${estado}`, e.notes, `Ver en la app: ${appLink()}`),
+      location: e.place || undefined,
+      colorId: COLOR[e.type] || COLOR.personalizada,
+      ...eventTimes(e.date, e.time, e.duration || (isShow ? 120 : 60)),
+      reminders: reminders(isShow, !!e.time),
+    }});
+  });
+
+  out.forEach(d => {
+    const h = hashStr(JSON.stringify(d.body));
+    d.body.extendedProperties = { private: { azu: d.key, h } };
+    d.h = h;
+  });
+  return out;
+}
+
+async function listAzuEvents(calId) {
+  const items = []; let pageToken;
+  do {
+    const r = await gfetch(`/calendars/${encodeURIComponent(calId)}/events`, {
+      query: { maxResults: "2500", showDeleted: "false", singleEvents: "false", pageToken },
+    });
+    items.push(...(r.items || []));
+    pageToken = r.nextPageToken;
+  } while (pageToken);
+  return items.filter(ev => ev.extendedProperties?.private?.azu);
+}
+
+async function syncAll() {
+  // 1) Fijar fecha de inicio a escuelas/paquetes que no la tengan
+  for (const t of templates) if (!t.since) await saveTemplate({ ...t, since: sinceFor("tpl", t) });
+  for (const p of packages) if (!p.since) await savePackage({ ...p, since: sinceFor("pkg", p) });
+
+  // 2) Calendarios propios
+  const cals = {
+    clases: await ensureCalendar("calClases", "Azukrr · Clases", "Clases fijas, paquetes y personalizadas. Lo crea y actualiza la app Clases de Azukrr."),
+    shows:  await ensureCalendar("calShows",  "Azukrr · Shows",  "Shows y presentaciones. Lo crea y actualiza la app Clases de Azukrr."),
+  };
+
+  // 3) Comparar lo que hay con lo que debería haber
+  const existing = new Map(); // azuKey -> { ev, cal }
+  for (const [name, id] of Object.entries(cals)) {
+    for (const ev of await listAzuEvents(id)) {
+      const k = ev.extendedProperties.private.azu;
+      if (existing.has(k)) { // duplicado: se borra
+        await gfetch(`/calendars/${encodeURIComponent(id)}/events/${ev.id}`, { method: "DELETE" }).catch(() => {});
+        continue;
+      }
+      existing.set(k, { ev, cal: name });
+    }
+  }
+  let created = 0, updated = 0, removed = 0;
+  for (const d of desiredEvents()) {
+    const cur = existing.get(d.key);
+    existing.delete(d.key);
+    const calId = cals[d.cal];
+    if (cur && cur.cal === d.cal) {
+      if (cur.ev.extendedProperties.private.h === d.h) continue;
+      await gfetch(`/calendars/${encodeURIComponent(calId)}/events/${cur.ev.id}`, { method: "PUT", body: d.body });
+      updated++;
+    } else {
+      if (cur) await gfetch(`/calendars/${encodeURIComponent(cals[cur.cal])}/events/${cur.ev.id}`, { method: "DELETE" }).catch(() => {});
+      await gfetch(`/calendars/${encodeURIComponent(calId)}/events`, { method: "POST", body: d.body });
+      created++;
+    }
+  }
+  // 4) Lo que ya no existe en la app se borra del calendario
+  for (const [, { ev, cal }] of existing) {
+    await gfetch(`/calendars/${encodeURIComponent(cals[cal])}/events/${ev.id}`, { method: "DELETE" }).catch(e => { if (e.status !== 410 && e.status !== 404) throw e; });
+    removed++;
+  }
+  await saveGcalSettings({ lastSync: new Date().toISOString() });
+  return { created, updated, removed };
+}
+
+function scheduleSync() {
+  if (!gcal?.enabled || !uid) return;
+  syncPending = true;
+  renderGcalUI();
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { if (tokenValid()) runSync(); }, 2500);
+}
+
+async function runSync(showToast = false) {
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; lastSyncError = ""; renderGcalUI();
+  try {
+    const r = await syncAll();
+    syncPending = false;
+    if (showToast) {
+      const n = r.created + r.updated + r.removed;
+      toast(n ? `Google Calendar actualizado (${n} cambio${n === 1 ? "" : "s"})` : "Google Calendar ya estaba al día ✓");
+    }
+  } catch (e) {
+    console.error("Google Calendar:", e);
+    lastSyncError = e.status === 401 ? "La sesión de Google venció. Toca Sincronizar." : (e.message || "Error desconocido");
+    if (e.status !== 401) toast("No se pudo actualizar Google Calendar");
+  } finally {
+    syncing = false;
+    renderGcalUI();
+    if (syncAgain) { syncAgain = false; runSync(); }
+  }
+}
+
+// Conectar o sincronizar a mano (desde un toque)
+async function connectOrSyncGoogle() {
+  try {
+    if (!tokenValid()) await requestGoogleToken(gcal?.enabled ? "" : "consent");
+    if (!gcal?.enabled) {
+      await saveGcalSettings({ enabled: true, remindClases: gcal?.remindClases ?? 30, remindShows: gcal?.remindShows ?? 120 });
+    }
+    await runSync(true);
+  } catch (e) {
+    if (e.code !== "popup_closed") toast(e.message || "No se pudo conectar con Google");
+  }
+}
+
+async function disconnectGoogle() {
+  const ok = await confirmSheet({
+    title: "¿Desconectar Google Calendar?",
+    text: "La app dejará de actualizar tus calendarios. Los calendarios «Azukrr · Clases» y «Azukrr · Shows» se quedan en tu Google Calendar; si quieres, los puedes borrar desde allí.",
+    ok: "Desconectar", danger: true,
+  });
+  if (!ok) return;
+  if (gToken && window.google?.accounts?.oauth2) { try { google.accounts.oauth2.revoke(gToken, () => {}); } catch {} }
+  clearGoogleToken();
+  syncPending = false;
+  await saveGcalSettings({ enabled: false });
+  toast("Google Calendar desconectado");
+}
+
+// ---- interfaz ----
+function fillRemindSelect(id, opts, value) {
+  $(id).innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+  $(id).value = String(value);
+}
+function renderGcalUI() {
+  const enabled = !!gcal?.enabled;
+  const needsTap = enabled && syncPending && !tokenValid() && !syncing;
+
+  // Estado en Ajustes
+  let status = "No conectado. Conéctalo para ver tus clases y shows en tu agenda de Google.";
+  if (enabled) {
+    if (syncing) status = "Sincronizando…";
+    else if (lastSyncError) status = lastSyncError;
+    else if (needsTap) status = "Hay cambios esperando. Toca Sincronizar.";
+    else if (gcal.lastSync) status = "Al día · última vez " + new Date(gcal.lastSync).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    else status = "Conectado";
+  }
+  $("gcal-status").textContent = status;
+  $("gcal-options").classList.toggle("hidden", !enabled);
+  $("gcal-setup-note").classList.toggle("hidden", !clientIdMissing());
+  if (enabled) {
+    fillRemindSelect("gcal-remind-clases", REMIND_CLASES, gcal.remindClases ?? 30);
+    fillRemindSelect("gcal-remind-shows", REMIND_SHOWS, gcal.remindShows ?? 120);
+  }
+  $("gcal-actions").innerHTML = enabled
+    ? `<button class="btn-small gold" id="gcal-sync-btn" ${syncing ? "disabled" : ""}>${syncing ? "Sincronizando…" : "Sincronizar ahora"}</button>
+       <button class="btn-small" id="gcal-off-btn">Desconectar</button>`
+    : `<button class="btn-small gold" id="gcal-connect-btn" ${clientIdMissing() ? "disabled" : ""}>Conectar Google Calendar</button>`;
+  if ($("gcal-sync-btn")) $("gcal-sync-btn").onclick = connectOrSyncGoogle;
+  if ($("gcal-off-btn")) $("gcal-off-btn").onclick = disconnectGoogle;
+  if ($("gcal-connect-btn")) $("gcal-connect-btn").onclick = connectOrSyncGoogle;
+
+  // Aviso en Hoy y punto en el engranaje
+  $("settings-dot").classList.toggle("show", needsTap);
+  $("gcal-banner").innerHTML = needsTap ? `
+    <div class="card gcal-banner">
+      <div class="txt"><b>Google Calendar</b><br>Toca para poner tu agenda al día.</div>
+      <button class="btn-small gold" id="gcal-banner-btn">Sincronizar</button>
+    </div>` : "";
+  if ($("gcal-banner-btn")) $("gcal-banner-btn").onclick = connectOrSyncGoogle;
+}
+$("gcal-remind-clases").onchange = async (e) => { await saveGcalSettings({ remindClases: num(e.target.value) }); scheduleSync(); };
+$("gcal-remind-shows").onchange = async (e) => { await saveGcalSettings({ remindShows: num(e.target.value) }); scheduleSync(); };
+$("settings-btn").onclick = () => { renderGcalUI(); openSheet("settings-overlay"); };
+$("settings-close-btn").onclick = () => closeSheet("settings-overlay");
+$("settings-overlay").addEventListener("click", (e) => { if (e.target.id === "settings-overlay") closeSheet("settings-overlay"); });
 
 // Service worker (para instalarla como app)
 if ("serviceWorker" in navigator) {
